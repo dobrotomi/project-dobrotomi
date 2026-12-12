@@ -1,0 +1,64 @@
+groups:
+  - name: fxguard.sli.slo.rules
+    interval: 15s
+    rules:
+      # -----------------------------------------------------------------------
+      # SLI Recording Rules (Availability, Latency p95, Error Budget Burn)
+      # -----------------------------------------------------------------------
+      - record: fxguard:sli:availability_ratio_5m
+        expr: |
+          1 - (
+            sum(rate(fxguard_http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(fxguard_http_requests_total[5m])), 0.0001)
+          )
+
+      - record: fxguard:sli:http_latency_p95_seconds
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(fxguard_http_request_duration_seconds_bucket[5m])) by (le)
+          )
+
+      # -----------------------------------------------------------------------
+      # SLO Alerting Rules
+      # -----------------------------------------------------------------------
+      - alert: FxGuardHighErrorRateSLOBreach
+        expr: fxguard:sli:availability_ratio_5m < 0.995
+        for: 2m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "FxGuard HTTP availability dropped below 99.5% SLO target"
+          description: "5-minute availability ratio is {{ $value | humanizePercentage }} (SLO target >= 99.5%). Check recent deployments or DB health."
+
+      - alert: FxGuardHighLatencyP95SLOBreach
+        expr: fxguard:sli:http_latency_p95_seconds > 0.25
+        for: 3m
+        labels:
+          severity: warning
+          slo: latency
+        annotations:
+          summary: "FxGuard p95 HTTP latency exceeded 250ms SLO threshold"
+          description: "Current p95 latency is {{ $value }}s (SLO target < 0.250s)."
+
+      - alert: FxGuardCircuitBreakerOpen
+        expr: fxguard_circuit_breaker_state == 1
+        for: 1m
+        labels:
+          severity: warning
+          component: fx-provider
+        annotations:
+          summary: "External FX API Circuit Breaker is OPEN (LKG Fallback Active)"
+          description: "Upstream ECB/Frankfurter API failed consecutively. FxGuard is serving Last-Known-Good rates from Redis/PostgreSQL."
+
+      - alert: FxGuardDeadLetterQueueBacklog
+        expr: fxguard_dlq_depth > 0
+        for: 2m
+        labels:
+          severity: warning
+          component: alerting-dlq
+        annotations:
+          summary: "Failed alerts queued in Redis Dead-Letter Queue (DLQ > 0)"
+          description: "There are {{ $value }} undelivered alert notifications in Redis DLQ. Run `/api/v1/admin/dlq/replay` or check worker logs."

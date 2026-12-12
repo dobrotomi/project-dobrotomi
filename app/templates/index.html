@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FxGuard – Multi-Currency FinOps & Resilient FX Alerting Platform</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1.5rem;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .title-group h1 { font-size: 1.5rem; color: var(--accent); }
+    .title-group p { color: var(--muted); font-size: 0.9rem; }
+    .badges { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { border-color: var(--success); color: var(--success); }
+    .badge.warn { border-color: var(--warn); color: var(--warn); }
+    .badge.err { border-color: var(--danger); color: var(--danger); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.85rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.4rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .btn.secondary { background: #475569; color: var(--text); }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.success { background: var(--success); color: #0f172a; }
+    .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 0.45rem;
+      margin-bottom: 0.6rem;
+      border-radius: 0.35rem;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .links { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
+    .links a { color: var(--accent); margin-right: 1rem; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>FxGuard FinOps & Resilient FX Alerting Platform</h1>
+      <p>MSc Felhő és DevOps alapok – Többvalutás Költségelemző, Circuit Breaker & Redis DLQ</p>
+      <div class="links">
+        <a href="/docs" target="_blank">OpenAPI / Swagger UI</a>
+        <a href="/metrics" target="_blank">Prometheus /metrics</a>
+        <a href="/health/ready" target="_blank">Health / Readiness</a>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="cb-badge" class="badge ok">Circuit Breaker: CLOSED</span>
+      <span id="dlq-badge" class="badge ok">Redis DLQ Depth: 0</span>
+      <button class="btn secondary" onclick="seedDemo()">Demo Adatok Betöltése</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>
+        <span>1. Árfolyamok & EUR/HUF Volatilitás</span>
+        <button class="btn" onclick="syncRates()">EKB Szinkronizáció</button>
+      </h2>
+      <div id="volatility-box">Betöltés...</div>
+      <table id="rates-table">
+        <thead><tr><th>Devizapár</th><th>Árfolyam</th><th>Forrás</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>2. Költségkeretek (Budgets) & Kihasználtság</h2>
+      <div id="budgets-box">Betöltés...</div>
+      <h3 style="font-size:0.9rem;margin:0.85rem 0 0.4rem;color:var(--muted);">Új többvalutás költség rögzítése</h3>
+      <form onsubmit="addExpense(event)">
+        <input type="text" id="exp-desc" placeholder="Tétel megnevezése (pl. AWS S3 Storage)" required>
+        <div style="display:flex;gap:0.5rem;">
+          <input type="number" step="0.01" id="exp-amount" placeholder="Összeg (pl. 250)" required>
+          <select id="exp-currency" style="width:110px;">
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+            <option value="GBP">GBP</option>
+            <option value="CHF">CHF</option>
+            <option value="HUF">HUF</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" style="width:100%;">Költség Rögzítése & Konverzió</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>3. Chaos Engineering & Helyreállítás (Runbook)</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">
+        Szimuláld a külső árfolyam API vagy a riasztási webhook kiesését! A Circuit Breaker LKG fallbackre vált, a sikertelen riasztások pedig a Redis DLQ-ba kerülnek.
+      </p>
+      <div class="btn-row">
+        <button class="btn danger" onclick="setChaos(true, true)">Chaos Indítása (API + Webhook Hiba)</button>
+        <button class="btn success" onclick="setChaos(false, false)">Normalizálás (Circuit Reset)</button>
+        <button class="btn secondary" onclick="replayDlq()">DLQ Replay (Öngyógyítás)</button>
+      </div>
+      <h3 style="font-size:0.9rem;margin:1rem 0 0.4rem;color:var(--muted);">Legutóbbi Riasztási Események (Audit & DLQ)</h3>
+      <table id="alerts-table">
+        <thead><tr><th>ID</th><th>Típus</th><th>Érték</th><th>Státusz</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Legutóbbi Többvalutás Kiadások (Automatikus Devizaátváltással)</h2>
+    <table id="expenses-table">
+      <thead>
+        <tr>
+          <th>Leírás</th>
+          <th>Kategória</th>
+          <th>Eredeti Összeg</th>
+          <th>Alkalmazott Árfolyam</th>
+          <th>Átváltott (HUF)</th>
+          <th>Fallback / Stale?</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let activeBudgetId = 1;
+
+    async function refreshAll() {
+      const [readyRes, ratesRes, volRes, budgetsRes, expensesRes, eventsRes] = await Promise.all([
+        fetch('/health/ready').then(r => r.json()),
+        fetch('/api/v1/rates/latest').then(r => r.json()),
+        fetch('/api/v1/rates/volatility?base_currency=EUR&target_currency=HUF').then(r => r.json()),
+        fetch('/api/v1/budgets').then(r => r.json()),
+        fetch('/api/v1/expenses').then(r => r.json()),
+        fetch('/api/v1/alerts/events').then(r => r.json())
+      ]);
+
+      const cbBadge = document.getElementById('cb-badge');
+      cbBadge.textContent = `Circuit Breaker: ${readyRes.circuit_breaker}`;
+      cbBadge.className = 'badge ' + (readyRes.circuit_breaker === 'CLOSED' ? 'ok' : 'err');
+
+      const dlqBadge = document.getElementById('dlq-badge');
+      dlqBadge.textContent = `Redis DLQ Depth: ${readyRes.dlq_depth}`;
+      dlqBadge.className = 'badge ' + (readyRes.dlq_depth === 0 ? 'ok' : 'warn');
+
+      const ratesTbody = document.querySelector('#rates-table tbody');
+      ratesTbody.innerHTML = '';
+      Object.entries(ratesRes.rates || {}).forEach(([cur, val]) => {
+        if (cur === 'EUR') return;
+        ratesTbody.innerHTML += `<tr><td>EUR / ${cur}</td><td><strong>${Number(val).toFixed(3)}</strong></td><td>${ratesRes.source}</td></tr>`;
+      });
+
+      document.getElementById('volatility-box').innerHTML = `
+        <div class="stat-row"><span>Legutóbbi EUR/HUF:</span><strong>${volRes.latest_rate} HUF</strong></div>
+        <div class="stat-row"><span>Mozgóátlag (${volRes.sample_count} minta):</span><strong>${volRes.mean_rate} HUF</strong></div>
+        <div class="stat-row"><span>Szórás / Volatilitás:</span><strong>±${volRes.std_dev} (${volRes.volatility_pct}%) – ${volRes.trend}</strong></div>
+      `;
+
+      const bBox = document.getElementById('budgets-box');
+      if (budgetsRes.length === 0) {
+        bBox.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">Még nincs költségkeret. Kattints a "Demo Adatok Betöltése" gombra!</p>';
+      } else {
+        activeBudgetId = budgetsRes[0].id;
+        bBox.innerHTML = budgetsRes.map(b => `
+          <div class="stat-row"><span><strong>${b.name}</strong></span><span>${b.utilization_pct}% (${b.total_spent.toLocaleString()} / ${b.monthly_limit.toLocaleString()} ${b.base_currency})</span></div>
+        `).join('');
+      }
+
+      const expTbody = document.querySelector('#expenses-table tbody');
+      expTbody.innerHTML = expensesRes.map(e => `
+        <tr>
+          <td>${e.description}</td>
+          <td>${e.category}</td>
+          <td>${e.original_amount} ${e.original_currency}</td>
+          <td>${e.applied_rate}</td>
+          <td><strong>${e.converted_amount.toLocaleString()} HUF</strong></td>
+          <td>${e.rate_was_stale ? '<span style="color:var(--warn)">LKG Fallback</span>' : '<span style="color:var(--success)">Live/Cache</span>'}</td>
+        </tr>
+      `).join('');
+
+      const alertsTbody = document.querySelector('#alerts-table tbody');
+      alertsTbody.innerHTML = eventsRes.slice(0, 6).map(a => `
+        <tr>
+          <td>#${a.id}</td>
+          <td>${a.rule_type}</td>
+          <td>${a.current_value.toFixed(2)}</td>
+          <td><strong style="color:${a.status === 'FAILED_DLQ' ? 'var(--danger)' : (a.status === 'REPLAYED' ? 'var(--warn)' : 'var(--success)')}">${a.status}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    async function seedDemo() {
+      await fetch('/api/v1/admin/seed', { method: 'POST' });
+      await refreshAll();
+    }
+
+    async function syncRates() {
+      await fetch('/api/v1/rates/sync', { method: 'POST' });
+      await refreshAll();
+    }
+
+    async function setChaos(fxOutage, webhookOutage) {
+      await fetch('/api/v1/admin/chaos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ simulate_fx_outage: fxOutage, simulate_webhook_outage: webhookOutage })
+      });
+      if (fxOutage) {
+        // Trigger 3 sync attempts to trip the Circuit Breaker and generate a DLQ alert
+        await fetch('/api/v1/rates/sync', { method: 'POST' });
+        await fetch('/api/v1/rates/sync', { method: 'POST' });
+        await fetch('/api/v1/rates/sync', { method: 'POST' });
+      }
+      await refreshAll();
+    }
+
+    async function replayDlq() {
+      await fetch('/api/v1/admin/dlq/replay', { method: 'POST' });
+      await refreshAll();
+    }
+
+    async function addExpense(e) {
+      e.preventDefault();
+      await fetch('/api/v1/expenses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          budget_id: activeBudgetId,
+          description: document.getElementById('exp-desc').value,
+          category: 'cloud-ops',
+          original_amount: parseFloat(document.getElementById('exp-amount').value),
+          original_currency: document.getElementById('exp-currency').value
+        })
+      });
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-amount').value = '';
+      await refreshAll();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+﻿# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 576.0
+python_gc_objects_collected_total{generation="1"} 106.0
+python_gc_objects_collected_total{generation="2"} 0.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 229.0
+python_gc_collections_total{generation="1"} 20.0
+python_gc_collections_total{generation="2"} 1.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="12",patchlevel="16",version="3.12.16"} 1.0
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 2.9990912e+08
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 9.3085696e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79519211396e+09
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 1.19
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 17.0
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 1.048576e+06
+# HELP fxguard_http_requests_total Total number of HTTP requests categorized by method, endpoint, and status
+# TYPE fxguard_http_requests_total counter
+fxguard_http_requests_total{endpoint="/health/ready",method="GET",status="200"} 3.0
+fxguard_http_requests_total{endpoint="/api/v1/admin/seed",method="POST",status="200"} 2.0
+fxguard_http_requests_total{endpoint="/api/v1/admin/chaos",method="POST",status="200"} 2.0
+fxguard_http_requests_total{endpoint="/api/v1/rates/sync",method="POST",status="200"} 3.0
+fxguard_http_requests_total{endpoint="/api/v1/admin/dlq",method="GET",status="200"} 1.0
+fxguard_http_requests_total{endpoint="/api/v1/expenses",method="POST",status="201"} 1.0
+fxguard_http_requests_total{endpoint="/api/v1/admin/dlq/replay",method="POST",status="200"} 1.0
+fxguard_http_requests_total{endpoint="/api/v1/expenses",method="GET",status="200"} 3.0
+# HELP fxguard_http_requests_created Total number of HTTP requests categorized by method, endpoint, and status
+# TYPE fxguard_http_requests_created gauge
+fxguard_http_requests_created{endpoint="/health/ready",method="GET",status="200"} 1.7951921170427957e+09
+fxguard_http_requests_created{endpoint="/api/v1/admin/seed",method="POST",status="200"} 1.795192117191088e+09
+fxguard_http_requests_created{endpoint="/api/v1/admin/chaos",method="POST",status="200"} 1.795192117351462e+09
+fxguard_http_requests_created{endpoint="/api/v1/rates/sync",method="POST",status="200"} 1.7951921173674254e+09
+fxguard_http_requests_created{endpoint="/api/v1/admin/dlq",method="GET",status="200"} 1.7951921173885381e+09
+fxguard_http_requests_created{endpoint="/api/v1/expenses",method="POST",status="201"} 1.7951921174591322e+09
+fxguard_http_requests_created{endpoint="/api/v1/admin/dlq/replay",method="POST",status="200"} 1.7951921175233114e+09
+fxguard_http_requests_created{endpoint="/api/v1/expenses",method="GET",status="200"} 1.795192117767191e+09
+# HELP fxguard_http_request_duration_seconds HTTP request latency histogram in seconds (SLI: p95 < 0.25s)
+# TYPE fxguard_http_request_duration_seconds histogram
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.005",method="GET"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.01",method="GET"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.025",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.05",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.1",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.25",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="0.5",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="1.0",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="2.5",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="5.0",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/health/ready",le="+Inf",method="GET"} 3.0
+fxguard_http_request_duration_seconds_count{endpoint="/health/ready",method="GET"} 3.0
+fxguard_http_request_duration_seconds_sum{endpoint="/health/ready",method="GET"} 0.01496728797792457
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.005",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.01",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.025",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.05",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.1",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.25",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="0.5",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="1.0",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="2.5",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="5.0",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/seed",le="+Inf",method="POST"} 2.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/admin/seed",method="POST"} 2.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/admin/seed",method="POST"} 0.04045530498842709
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.005",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.01",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.025",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.05",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.1",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.25",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="0.5",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="1.0",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="2.5",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="5.0",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/chaos",le="+Inf",method="POST"} 2.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/admin/chaos",method="POST"} 2.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/admin/chaos",method="POST"} 0.08739485398109537
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.005",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.01",method="POST"} 2.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.025",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.05",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.1",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.25",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="0.5",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="1.0",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="2.5",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="5.0",method="POST"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/rates/sync",le="+Inf",method="POST"} 3.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/rates/sync",method="POST"} 3.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/rates/sync",method="POST"} 0.023801239993190393
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.005",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.01",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.025",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.05",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.1",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.25",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="0.5",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="1.0",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="2.5",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="5.0",method="GET"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq",le="+Inf",method="GET"} 1.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/admin/dlq",method="GET"} 1.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/admin/dlq",method="GET"} 0.0009064360056072474
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.005",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.01",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.025",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.05",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.1",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.25",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.5",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="1.0",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="2.5",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="5.0",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="+Inf",method="POST"} 1.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/expenses",method="POST"} 1.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/expenses",method="POST"} 0.05291639899951406
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.005",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.01",method="POST"} 0.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.025",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.05",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.1",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.25",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="0.5",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="1.0",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="2.5",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="5.0",method="POST"} 1.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/admin/dlq/replay",le="+Inf",method="POST"} 1.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/admin/dlq/replay",method="POST"} 1.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/admin/dlq/replay",method="POST"} 0.014669871001387946
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.005",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.01",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.025",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.05",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.1",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.25",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="0.5",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="1.0",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="2.5",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="5.0",method="GET"} 3.0
+fxguard_http_request_duration_seconds_bucket{endpoint="/api/v1/expenses",le="+Inf",method="GET"} 3.0
+fxguard_http_request_duration_seconds_count{endpoint="/api/v1/expenses",method="GET"} 3.0
+fxguard_http_request_duration_seconds_sum{endpoint="/api/v1/expenses",method="GET"} 0.009312994006904773
+# HELP fxguard_http_request_duration_seconds_created HTTP request latency histogram in seconds (SLI: p95 < 0.25s)
+# TYPE fxguard_http_request_duration_seconds_created gauge
+fxguard_http_request_duration_seconds_created{endpoint="/health/ready",method="GET"} 1.7951921170428252e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/admin/seed",method="POST"} 1.7951921171911104e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/admin/chaos",method="POST"} 1.7951921173514822e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/rates/sync",method="POST"} 1.7951921173674428e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/admin/dlq",method="GET"} 1.7951921173885546e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/expenses",method="POST"} 1.7951921174591513e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/admin/dlq/replay",method="POST"} 1.7951921175233297e+09
+fxguard_http_request_duration_seconds_created{endpoint="/api/v1/expenses",method="GET"} 1.7951921177672107e+09
+# HELP fxguard_fx_sync_total Total exchange rate synchronization attempts by outcome (success, fallback, error)
+# TYPE fxguard_fx_sync_total counter
+fxguard_fx_sync_total{outcome="fallback"} 7.0
+# HELP fxguard_fx_sync_created Total exchange rate synchronization attempts by outcome (success, fallback, error)
+# TYPE fxguard_fx_sync_created gauge
+fxguard_fx_sync_created{outcome="fallback"} 1.7951921173578677e+09
+# HELP fxguard_circuit_breaker_state Circuit breaker state for external FX API (0=CLOSED/Healthy, 1=OPEN/Degraded, 2=HALF_OPEN)
+# TYPE fxguard_circuit_breaker_state gauge
+fxguard_circuit_breaker_state 0.0
+# HELP fxguard_exchange_rate Current exchange rate relative to EUR
+# TYPE fxguard_exchange_rate gauge
+# HELP fxguard_dlq_depth Number of failed alert deliveries currently waiting in the Dead-Letter Queue (SLI target: 0)
+# TYPE fxguard_dlq_depth gauge
+fxguard_dlq_depth 0.0
+# HELP fxguard_alerts_triggered_total Total alerts evaluated and triggered by rule type and delivery status
+# TYPE fxguard_alerts_triggered_total counter
+fxguard_alerts_triggered_total{rule_type="FX_RATE_ABOVE",status="FAILED_DLQ"} 3.0
+fxguard_alerts_triggered_total{rule_type="FX_RATE_ABOVE",status="REPLAYED"} 3.0
+# HELP fxguard_alerts_triggered_created Total alerts evaluated and triggered by rule type and delivery status
+# TYPE fxguard_alerts_triggered_created gauge
+fxguard_alerts_triggered_created{rule_type="FX_RATE_ABOVE",status="FAILED_DLQ"} 1.7951921173631423e+09
+fxguard_alerts_triggered_created{rule_type="FX_RATE_ABOVE",status="REPLAYED"} 1.7951921175137155e+09
+# HELP fxguard_budget_utilization_ratio Current budget utilization ratio (spent / limit) per budget ID and name
+# TYPE fxguard_budget_utilization_ratio gauge
+fxguard_budget_utilization_ratio{budget_id="1",budget_name="Cloud & DevOps Platform Q4",currency="HUF"} 0.7625
+

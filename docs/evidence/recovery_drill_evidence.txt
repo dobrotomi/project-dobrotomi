@@ -1,0 +1,108 @@
+﻿================================================================================
+FxGuard Automated Reliability & Disaster Recovery Drill Evidence
+Executed At: 2026-11-20T17:28:37.2760809+01:00
+================================================================================
+
+[STEP 1] Baseline Seed State:
+{
+    "seeded":  true,
+    "budgets_count":  1,
+    "expenses_count":  2,
+    "exchange_rates_count":  36,
+    "alert_rules_count":  1
+}
+
+[STEP 2] Chaos Mode Activated:
+{
+    "simulate_fx_outage":  true,
+    "simulate_webhook_outage":  true,
+    "circuit_breaker_state":  "CLOSED",
+    "dlq_depth":  0
+}
+
+[STEP 3] Degraded Readiness & Circuit Breaker State (Expected: OPEN, DLQ > 0):
+{
+    "status":  "ready",
+    "database":  "connected",
+    "redis":  "connected",
+    "circuit_breaker":  "OPEN",
+    "dlq_depth":  3
+}
+
+[STEP 3b] Redis Dead-Letter Queue (DLQ) Backlog Snapshot:
+{
+    "dlq_depth":  3,
+    "items":  [
+                  {
+                      "event_id":  1,
+                      "rule_id":  1,
+                      "rule_type":  "FX_RATE_ABOVE",
+                      "message":  "[EUR/HUF Volatility Threshold (\u003e405)] EUR/HUF rate 408.50 crossed threshold 405.00 (stale=True)",
+                      "current_value":  408.5,
+                      "threshold_value":  405.0,
+                      "webhook_url":  "http://fx-api:8000/api/v1/internal/webhook-sink",
+                      "created_at":  "2026-11-20T16:28:37.362756+00:00"
+                  },
+                  {
+                      "event_id":  2,
+                      "rule_id":  1,
+                      "rule_type":  "FX_RATE_ABOVE",
+                      "message":  "[EUR/HUF Volatility Threshold (\u003e405)] EUR/HUF rate 408.50 crossed threshold 405.00 (stale=True)",
+                      "current_value":  408.5,
+                      "threshold_value":  405.0,
+                      "webhook_url":  "http://fx-api:8000/api/v1/internal/webhook-sink",
+                      "created_at":  "2026-11-20T16:28:37.373050+00:00"
+                  },
+                  {
+                      "event_id":  3,
+                      "rule_id":  1,
+                      "rule_type":  "FX_RATE_ABOVE",
+                      "message":  "[EUR/HUF Volatility Threshold (\u003e405)] EUR/HUF rate 408.50 crossed threshold 405.00 (stale=True)",
+                      "current_value":  408.5,
+                      "threshold_value":  405.0,
+                      "webhook_url":  "http://fx-api:8000/api/v1/internal/webhook-sink",
+                      "created_at":  "2026-11-20T16:28:37.380196+00:00"
+                  }
+              ]
+}
+
+[STEP 4] Expense Recorded During Upstream FX Outage (rate_was_stale=True):
+{
+    "id":  3,
+    "budget_id":  1,
+    "description":  "DR Drill Cloud Failover Capacity",
+    "category":  "disaster-recovery",
+    "original_amount":  180.0,
+    "original_currency":  "EUR",
+    "applied_rate":  408.5,
+    "converted_amount":  73530.0,
+    "rate_was_stale":  true,
+    "created_at":  "2026-11-20T16:28:37.453418Z"
+}
+
+[STEP 5] DLQ Replay Result:
+{
+    "processed":  3,
+    "replayed_count":  3,
+    "replayed_event_ids":  [
+                               1,
+                               2,
+                               3
+                           ],
+    "requeued_count":  0,
+    "remaining_dlq_depth":  0
+}
+
+[STEP 5b] Post-Recovery Readiness State (Expected: CLOSED, DLQ = 0):
+{
+    "status":  "ready",
+    "database":  "connected",
+    "redis":  "connected",
+    "circuit_breaker":  "CLOSED",
+    "dlq_depth":  0
+}
+
+[STEP 6] PostgreSQL Backup & Restore Verification:
+  - Expenses count before simulated data loss : 3
+  - Expenses count after accidental DELETE    : 0
+  - Expenses count after pg_dump RESTORE      : 3

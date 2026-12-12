@@ -1,0 +1,122 @@
+name: fxguard-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fxguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fxguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fxguard_secret_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-fxguard}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fxguard -d fxguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fxguard-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  fx-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/dobrotomi/fxguard:1.1.0
+    container_name: fxguard-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_NAME: FxGuard
+      APP_ENV: development
+      APP_VERSION: 1.1.0
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-fxguard}:${POSTGRES_PASSWORD:-fxguard_secret_pw}@postgres:5432/${POSTGRES_DB:-fxguard}
+      REDIS_URL: redis://redis:6379/0
+      FX_PROVIDER_URL: https://api.frankfurter.app
+      ALERT_WEBHOOK_URL: http://fx-api:8000/api/v1/internal/webhook-sink
+    ports:
+      - "8000:8000"
+
+  fx-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/dobrotomi/fxguard:1.1.0
+    container_name: fxguard-worker
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fx-api:
+        condition: service_started
+    environment:
+      APP_NAME: FxGuard-Worker
+      APP_ENV: development
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-fxguard}:${POSTGRES_PASSWORD:-fxguard_secret_pw}@postgres:5432/${POSTGRES_DB:-fxguard}
+      REDIS_URL: redis://redis:6379/0
+      WORKER_POLL_INTERVAL_SECONDS: "30"
+      ALERT_WEBHOOK_URL: http://fx-api:8000/api/v1/internal/webhook-sink
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: fxguard-prometheus
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/prometheus-rules.yaml:/etc/prometheus/prometheus-rules.yaml:ro
+    depends_on:
+      - fx-api
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: fxguard-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-fxguard_admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./deploy/monitoring/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./deploy/monitoring/grafana-dashboards-provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro
+      - ./deploy/monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/fxguard-slo-dashboard.json:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:
+  redisdata:

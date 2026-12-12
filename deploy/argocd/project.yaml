@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: fxguard-project
+  namespace: argocd
+spec:
+  description: FxGuard Multi-Currency FinOps & Resilient FX Alerting Platform Project
+  sourceRepos:
+    - "https://github.com/dobrotomi/projekt-dobrotomi.git"
+  destinations:
+    - namespace: fxguard-dev
+      server: https://kubernetes.default.svc
+    - namespace: fxguard-prod
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

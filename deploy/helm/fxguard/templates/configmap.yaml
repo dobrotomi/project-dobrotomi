@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "fxguard.fullname" . }}-config
+  labels:
+    {{- include "fxguard.labels" . | nindent 4 }}
+data:
+  APP_NAME: "FxGuard"
+  APP_ENV: {{ .Values.global.environment | quote }}
+  APP_VERSION: {{ .Chart.AppVersion | quote }}
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  REDIS_URL: "redis://{{ include "fxguard.fullname" . }}-redis:6379/0"
+  FX_PROVIDER_URL: {{ .Values.config.fxProviderUrl | quote }}
+  FX_BASE_CURRENCY: {{ .Values.config.fxBaseCurrency | quote }}
+  FX_SUPPORTED_CURRENCIES: {{ .Values.config.fxSupportedCurrencies | quote }}
+  FX_CACHE_TTL_SECONDS: {{ .Values.config.fxCacheTtlSeconds | quote }}
+  FX_CB_FAILURE_THRESHOLD: {{ .Values.config.fxCbFailureThreshold | quote }}
+  FX_CB_RECOVERY_TIMEOUT_SECONDS: {{ .Values.config.fxCbRecoveryTimeoutSeconds | quote }}
+  WORKER_POLL_INTERVAL_SECONDS: {{ .Values.worker.pollIntervalSeconds | quote }}
+  ALERT_WEBHOOK_URL: "http://{{ include "fxguard.fullname" . }}-api:{{ .Values.service.port }}/api/v1/internal/webhook-sink"

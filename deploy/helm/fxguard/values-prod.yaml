@@ -1,0 +1,38 @@
+global:
+  environment: production
+
+image:
+  repository: ghcr.io/dobrotomi/fxguard
+  tag: "1.1.0"
+  pullPolicy: Always
+
+api:
+  replicaCount: 3
+  resources:
+    requests:
+      cpu: 150m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+  pdb:
+    enabled: true
+    minAvailable: 2
+
+worker:
+  enabled: true
+  replicaCount: 1
+  pollIntervalSeconds: "30"
+
+config:
+  logLevel: "INFO"
+
+ingress:
+  enabled: true
+  className: nginx
+  host: fxguard.prod.local

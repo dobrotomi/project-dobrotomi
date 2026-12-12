@@ -1,0 +1,434 @@
+﻿---
+# Source: fxguard/templates/networking-and-policy.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fxguard-prod-api-pdb
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fxguard
+      app.kubernetes.io/instance: fxguard-prod
+      app.kubernetes.io/component: api
+---
+# Source: fxguard/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: fxguard-prod-secrets
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql+psycopg2://fxguard:fxguard_k8s_pw@fxguard-postgres:5432/fxguard"
+  POSTGRES_PASSWORD: "fxguard_k8s_pw"
+---
+# Source: fxguard/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fxguard-prod-config
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+data:
+  APP_NAME: "FxGuard"
+  APP_ENV: "production"
+  APP_VERSION: "1.1.0"
+  LOG_LEVEL: "INFO"
+  REDIS_URL: "redis://fxguard-prod-redis:6379/0"
+  FX_PROVIDER_URL: "https://api.frankfurter.app"
+  FX_BASE_CURRENCY: "EUR"
+  FX_SUPPORTED_CURRENCIES: "EUR,USD,HUF,GBP,CHF"
+  FX_CACHE_TTL_SECONDS: "300"
+  FX_CB_FAILURE_THRESHOLD: "3"
+  FX_CB_RECOVERY_TIMEOUT_SECONDS: "30"
+  WORKER_POLL_INTERVAL_SECONDS: "30"
+  ALERT_WEBHOOK_URL: "http://fxguard-prod-api:80/api/v1/internal/webhook-sink"
+---
+# Source: fxguard/templates/data-stores.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: fxguard-prod-postgres
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: postgres
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres
+  selector:
+    app.kubernetes.io/name: fxguard
+    app.kubernetes.io/instance: fxguard-prod
+    app.kubernetes.io/component: postgres
+---
+# Source: fxguard/templates/data-stores.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: fxguard-prod-redis
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: redis
+spec:
+  ports:
+    - port: 6379
+      targetPort: 6379
+      name: redis
+  selector:
+    app.kubernetes.io/name: fxguard
+    app.kubernetes.io/instance: fxguard-prod
+    app.kubernetes.io/component: redis
+---
+# Source: fxguard/templates/networking-and-policy.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: fxguard-prod-api
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: fxguard
+    app.kubernetes.io/instance: fxguard-prod
+    app.kubernetes.io/component: api
+---
+# Source: fxguard/templates/api-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fxguard-prod-api
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: api
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fxguard
+      app.kubernetes.io/instance: fxguard-prod
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+      labels:
+        helm.sh/chart: fxguard-1.1.0
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: fxguard
+        app.kubernetes.io/version: "1.1.0"
+        environment: "production"
+        app.kubernetes.io/name: fxguard
+        app.kubernetes.io/instance: fxguard-prod
+        app.kubernetes.io/component: api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: fx-api
+          image: "ghcr.io/dobrotomi/fxguard:1.1.0"
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: fxguard-prod-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: fxguard-prod-secrets
+                  key: DATABASE_URL
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: 500m
+              memory: 384Mi
+            requests:
+              cpu: 150m
+              memory: 192Mi
+---
+# Source: fxguard/templates/data-stores.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fxguard-prod-redis
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fxguard
+      app.kubernetes.io/instance: fxguard-prod
+      app.kubernetes.io/component: redis
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: fxguard-1.1.0
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: fxguard
+        app.kubernetes.io/version: "1.1.0"
+        environment: "production"
+        app.kubernetes.io/name: fxguard
+        app.kubernetes.io/instance: fxguard-prod
+        app.kubernetes.io/component: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+              name: redis
+---
+# Source: fxguard/templates/worker-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fxguard-prod-worker
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fxguard
+      app.kubernetes.io/instance: fxguard-prod
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: fxguard-1.1.0
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: fxguard
+        app.kubernetes.io/version: "1.1.0"
+        environment: "production"
+        app.kubernetes.io/name: fxguard
+        app.kubernetes.io/instance: fxguard-prod
+        app.kubernetes.io/component: worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: fx-worker
+          image: "ghcr.io/dobrotomi/fxguard:1.1.0"
+          imagePullPolicy: Always
+          command: ["python", "-m", "app.worker"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          envFrom:
+            - configMapRef:
+                name: fxguard-prod-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: fxguard-prod-secrets
+                  key: DATABASE_URL
+          resources:
+            limits:
+              cpu: 250m
+              memory: 192Mi
+            requests:
+              cpu: 50m
+              memory: 96Mi
+---
+# Source: fxguard/templates/networking-and-policy.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fxguard-prod-api-hpa
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fxguard-prod-api
+  minReplicas: 3
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+# Source: fxguard/templates/data-stores.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: fxguard-prod-postgres
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+    app.kubernetes.io/component: postgres
+spec:
+  serviceName: fxguard-prod-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fxguard
+      app.kubernetes.io/instance: fxguard-prod
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: fxguard-1.1.0
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/part-of: fxguard
+        app.kubernetes.io/version: "1.1.0"
+        environment: "production"
+        app.kubernetes.io/name: fxguard
+        app.kubernetes.io/instance: fxguard-prod
+        app.kubernetes.io/component: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+              name: postgres
+          env:
+            - name: POSTGRES_USER
+              value: "fxguard"
+            - name: POSTGRES_DB
+              value: "fxguard"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fxguard-prod-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+# Source: fxguard/templates/networking-and-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fxguard-prod-ingress
+  labels:
+    helm.sh/chart: fxguard-1.1.0
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: fxguard
+    app.kubernetes.io/version: "1.1.0"
+    environment: "production"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "fxguard.prod.local"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fxguard-prod-api
+                port:
+                  number: 80
