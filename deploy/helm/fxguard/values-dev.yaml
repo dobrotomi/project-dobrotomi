@@ -3,7 +3,7 @@ global:
 
 image:
   repository: ghcr.io/dobrotomi/fxguard
-  tag: "1.1.0"
+  tag: "sha-ee0d65d"
   pullPolicy: IfNotPresent
 
 api:
