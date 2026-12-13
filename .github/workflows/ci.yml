@@ -79,7 +79,7 @@ jobs:
           output-file: fxguard-sbom.cyclonedx.json
 
       - name: Run Trivy Container Vulnerability Scanner
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/fxguard:${{ github.sha }}
           format: "table"
@@ -89,7 +89,7 @@ jobs:
           severity: "CRITICAL,HIGH"
 
       - name: Export Trivy JSON Report Artifact
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository_owner }}/fxguard:${{ github.sha }}
           format: "json"

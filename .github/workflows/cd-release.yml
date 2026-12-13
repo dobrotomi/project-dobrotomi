@@ -57,12 +57,22 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+      - name: Compute Short SHA
+        id: vars
+        run: echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Generate & Attach CycloneDX SBOM to Release
         uses: anchore/sbom-action@v0
         with:
-          image: ghcr.io/${{ github.repository_owner }}/fxguard:sha-${{ github.sha }}
+          image: ghcr.io/${{ github.repository_owner }}/fxguard:sha-${{ steps.vars.outputs.short_sha }}
           format: cyclonedx-json
           output-file: fxguard-release-sbom.cyclonedx.json
+
+      - name: Upload Release SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fxguard-release-sbom
+          path: fxguard-release-sbom.cyclonedx.json
 
       - name: GitOps Desired State Bump (ArgoCD Trigger)
         run: |
